@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>المتجر الإلكتروني الكامل</title>
+<style>
+body{font-family:Tahoma, Arial;background:#f5f5f5;margin:0;padding:0}
+header{background:#111;color:#fff;padding:15px;text-align:center}
+h1,h2,h3{margin:5px}
+nav{background:#222;padding:10px;text-align:center}
+nav button{margin:5px;padding:10px;background:#0d6efd;color:#fff;border:0;cursor:pointer}
+section{padding:20px;margin:10px;background:#fff;border-radius:8px}
+.product{display:inline-block;width:200px;margin:10px;padding:10px;border:1px solid #ccc;border-radius:6px;text-align:center}
+.product img{width:100%;height:120px;object-fit:cover}
+.cart-item{border-bottom:1px solid #ccc;padding:5px}
+#cart, #checkout{display:none}
+button{cursor:pointer}
+#msg{color:green;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛒 المتجر الإلكتروني الكامل</h1>
+</header>
+
+<nav>
+<button onclick="showSection('products')">المنتجات</button>
+<button onclick="showSection('cart')">سلة المشتريات</button>
+<button onclick="showSection('checkout')">إتمام الطلب</button>
+</nav>
+
+<section id="products">
+<h2>المنتجات</h2>
+<div class="product" data-name="هاتف ذكي" data-price="2000">
+<img src="https://via.placeholder.com/200x120.png?text=هاتف+ذكي">
+<h3>هاتف ذكي</h3>
+<p>السعر: 2000 MAD</p>
+<button onclick="addToCart(this)">أضف إلى السلة</button>
+</div>
+<div class="product" data-name="آلة قهوة" data-price="500">
+<img src="https://via.placeholder.com/200x120.png?text=آلة+قهوة">
+<h3>آلة قهوة</h3>
+<p>السعر: 500 MAD</p>
+<button onclick="addToCart(this)">أضف إلى السلة</button>
+</div>
+<div class="product" data-name="سيارة صغيرة" data-price="150000">
+<img src="https://via.placeholder.com/200x120.png?text=سيارة">
+<h3>سيارة صغيرة</h3>
+<p>السعر: 150000 MAD</p>
+<button onclick="addToCart(this)">أضف إلى السلة</button>
+</div>
+</section>
+
+<section id="cart">
+<h2>سلة المشتريات</h2>
+<div id="cartItems"></div>
+<p><strong>المجموع الكلي: </strong><span id="total">0</span> MAD</p>
+<button onclick="checkout()">إتمام الطلب</button>
+</section>
+
+<section id="checkout">
+<h2>إتمام الطلب</h2>
+<form id="orderForm">
+<input id="name" placeholder="الاسم الكامل" required>
+<input id="city" placeholder="المدينة" required>
+<input id="phone" placeholder="رقم الهاتف" required>
+<button type="submit">إرسال الطلب</button>
+</form>
+<p id="msg"></p>
+</section>
+
+<script>
+var cart = [];
+function showSection(id){
+document.getElementById('products').style.display='none';
+document.getElementById('cart').style.display='none';
+document.getElementById('checkout').style.display='none';
+document.getElementById(id).style.display='block';
+if(id==='cart') renderCart();
+}
+function addToCart(btn){
+var prod = btn.parentElement;
+var name = prod.getAttribute('data-name');
+var price = parseInt(prod.getAttribute('data-price'));
+cart.push({name:name,price:price});
+alert(name+" تم إضافته للسلة");
+}
+function renderCart(){
+var html='';
+var total=0;
+cart.forEach(function(item,i){
+html+='<div class="cart-item">'+item.name+' - '+item.price+' MAD</div>';
+total+=item.price;
+});
+document.getElementById('cartItems').innerHTML=html;
+document.getElementById('total').innerText=total;
+}
+function checkout(){showSection('checkout')}
+document.getElementById("orderForm").onsubmit=function(e){
+e.preventDefault();
+if(cart.length===0){alert("السلة فارغة"); return;}
+var order={
+name:name.value,
+city:city.value,
+phone:phone.value,
+items:cart,
+total:cart.reduce((a,b)=>a+b.price,0),
+date:new Date().toLocaleString("ar-MA")
+};
+var orders=JSON.parse(localStorage.getItem("orders")||"[]");
+orders.push(order);
+localStorage.setItem("orders",JSON.stringify(orders));
+cart=[];
+document.getElementById('msg').innerText="✅ تم إرسال الطلب بنجاح";
+document.getElementById('orderForm').reset();
+showSection('products');
+}
+showSection('products');
+</script>
+
+</body>
+</html>
